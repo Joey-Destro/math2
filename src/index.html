@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Matematická Pevnost: Záchrana Jednorožce</title>
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,7 +14,39 @@
             <h1>Matematická Pevnost</h1>
             <p>Postav hrad, ubraň ho před padouši a zachraň jednorožce!</p>
             <button id="btn-start" class="btn primary">Hrát</button>
+            <button id="btn-settings-menu" class="btn secondary">Nastavení</button>
             <button id="btn-stats-menu" class="btn secondary">Statistiky</button>
+        </div>
+
+        <!-- Nastavení -->
+        <div id="settings-menu-screen" class="screen hidden">
+            <h2>Nastavení Hry</h2>
+            <div class="settings-container" style="background: rgba(0,0,0,0.7); padding: 20px; border-radius: 10px; border: 2px solid gold; margin-bottom: 20px;">
+                <h3 style="color: #fca311; margin-bottom: 10px;">Povolené Operace</h3>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px;">
+                    <label><input type="checkbox" id="setting-op-add" checked> Sčítání (+)</label>
+                    <label><input type="checkbox" id="setting-op-sub" checked> Odčítání (-)</label>
+                    <label><input type="checkbox" id="setting-op-mul" checked> Násobení (×)</label>
+                    <label><input type="checkbox" id="setting-op-div" checked> Dělení (:)</label>
+                    <label><input type="checkbox" id="setting-op-comp" checked> Porovnávání (>)</label>
+                    <label><input type="checkbox" id="setting-op-round" checked> Zaokrouhlování</label>
+                    <label><input type="checkbox" id="setting-op-missing" checked> Chybějící čísla</label>
+                    <label><input type="checkbox" id="setting-op-chain" checked> Řetězení (+ -)</label>
+                </div>
+
+                <h3 style="color: #fca311; margin-bottom: 10px;">Rozsah Čísel</h3>
+                <div style="display: flex; gap: 20px; align-items: center; justify-content: center;">
+                    <div>
+                        <label for="setting-num-min">Minimum:</label>
+                        <input type="number" id="setting-num-min" value="1" style="width: 80px; font-size: 1.2rem; margin-left: 10px; text-align: center;">
+                    </div>
+                    <div>
+                        <label for="setting-num-max">Maximum:</label>
+                        <input type="number" id="setting-num-max" value="20" style="width: 80px; font-size: 1.2rem; margin-left: 10px; text-align: center;">
+                    </div>
+                </div>
+            </div>
+            <button id="btn-settings-back" class="btn secondary">Zpět</button>
         </div>
 
         <!-- Fáze 1: Stavění -->
@@ -24,9 +56,9 @@
             <div id="build-style-selection">
                 <p>Vyber si vzhled svého hradu:</p>
                 <div class="style-chooser">
-                    <div class="style-option selected" data-style="castle1" style="background-image: url('assets/castle1.svg');"></div>
-                    <div class="style-option" data-style="castle2" style="background-image: url('assets/castle2.svg');"></div>
-                    <div class="style-option" data-style="castle3" style="background-image: url('assets/castle3.svg');"></div>
+                    <div class="style-option selected" data-style="castle1" style="background-image: url('assets/castle1.png');"></div>
+                    <div class="style-option" data-style="castle2" style="background-image: url('assets/castle2.png');"></div>
+                    <div class="style-option" data-style="castle3" style="background-image: url('assets/castle3.png');"></div>
                 </div>
                 <button id="btn-start-build" class="btn primary">Začít stavět!</button>
             </div>
