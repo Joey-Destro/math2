@@ -307,8 +307,6 @@ function generateMathProblem(difficulty) {
     if (state.settings.ops.div) types.push('div');
     if (state.settings.ops.comp) types.push('comp');
     if (state.settings.ops.round) types.push('round');
-    if (state.settings.ops.missing) types.push('missing');
-    if (state.settings.ops.chain) types.push('chain');
 
     if (types.length === 0) types = ['add']; // Fallback
 
@@ -341,7 +339,7 @@ function generateMathProblem(difficulty) {
         case 'mul':
             let aMul = getRandomInt(min, max);
             let bMul = getRandomInt(min, max);
-            text = `${aMul} × ${bMul}`;
+            text = `${aMul} * ${bMul}`;
             answer = aMul * bMul;
             break;
             
@@ -349,7 +347,7 @@ function generateMathProblem(difficulty) {
             let divisor = getRandomInt(Math.max(1, min), Math.max(1, max));
             let quotient = getRandomInt(min, max);
             let dividend = divisor * quotient;
-            text = `${dividend} : ${divisor}`;
+            text = `${dividend} / ${divisor}`;
             answer = quotient;
             break;
             
@@ -374,33 +372,6 @@ function generateMathProblem(difficulty) {
             answer = Math.round(numRound / 10) * 10;
             break;
             
-        case 'missing':
-            let missType = Math.random() > 0.5 ? 'add' : 'sub';
-            if (missType === 'add') {
-                let mAdd1 = getRandomInt(min, max);
-                let mAdd2 = getRandomInt(min, max);
-                text = `${mAdd1} + ? = ${mAdd1 + mAdd2}`;
-                answer = mAdd2;
-            } else {
-                let mSub1 = getRandomInt(Math.max(min, 10), Math.max(max, 20));
-                let mSub2 = getRandomInt(1, mSub1 - 1);
-                text = `${mSub1} - ? = ${mSub1 - mSub2}`;
-                answer = mSub2;
-            }
-            break;
-            
-        case 'chain':
-            let c1 = getRandomInt(min, Math.max(min, Math.floor(max / 2)));
-            let c2 = getRandomInt(min, Math.max(min, Math.floor(max / 2)));
-            let c3 = getRandomInt(min, Math.max(min, Math.floor(max / 2)));
-            if (Math.random() > 0.5) {
-                text = `${c1} + ${c2} - ${c3}`;
-                answer = c1 + c2 - c3;
-            } else {
-                text = `${c1} + ${c2} + ${c3}`;
-                answer = c1 + c2 + c3;
-            }
-            break;
     }
     
     return { text, answer, type: probType };
