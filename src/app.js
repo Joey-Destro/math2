@@ -13,6 +13,20 @@ let state = {
         gamesPlayed: 0,
         maxWave: 0
     },
+    settings: {
+        ops: {
+            add: true,
+            sub: true,
+            mul: true,
+            div: true,
+            comp: true,
+            round: true,
+            missing: true,
+            chain: true
+        },
+        numMin: 1,
+        numMax: 20
+    },
     build: {
         progress: 0, // aktuální krok
         target: 7, // 7 kroků k postavení
@@ -50,11 +64,26 @@ const els = {
     shopScreen: document.getElementById('shop-screen'),
     gameOverScreen: document.getElementById('game-over-screen'),
     statsMenuScreen: document.getElementById('stats-menu-screen'),
+    settingsMenuScreen: document.getElementById('settings-menu-screen'),
     
     // Tlačítka Menu
     btnStart: document.getElementById('btn-start'),
     btnStatsMenu: document.getElementById('btn-stats-menu'),
     btnStatsBack: document.getElementById('btn-stats-back'),
+    btnSettingsMenu: document.getElementById('btn-settings-menu'),
+    btnSettingsBack: document.getElementById('btn-settings-back'),
+
+    // Settings inputs
+    setOpAdd: document.getElementById('setting-op-add'),
+    setOpSub: document.getElementById('setting-op-sub'),
+    setOpMul: document.getElementById('setting-op-mul'),
+    setOpDiv: document.getElementById('setting-op-div'),
+    setOpComp: document.getElementById('setting-op-comp'),
+    setOpRound: document.getElementById('setting-op-round'),
+    setOpMissing: document.getElementById('setting-op-missing'),
+    setOpChain: document.getElementById('setting-op-chain'),
+    setNumMin: document.getElementById('setting-num-min'),
+    setNumMax: document.getElementById('setting-num-max'),
     
     // Build
     buildStyleSelection: document.getElementById('build-style-selection'),
@@ -125,6 +154,7 @@ function showScreen(screenId) {
     els.shopScreen.classList.add('hidden');
     els.gameOverScreen.classList.add('hidden');
     els.statsMenuScreen.classList.add('hidden');
+    els.settingsMenuScreen.classList.add('hidden');
     
     // Zobrazení vybrané
     if (screenId === 'main-menu') els.mainMenu.classList.remove('hidden');
@@ -133,6 +163,7 @@ function showScreen(screenId) {
     else if (screenId === 'shop-screen') els.shopScreen.classList.remove('hidden');
     else if (screenId === 'game-over-screen') els.gameOverScreen.classList.remove('hidden');
     else if (screenId === 'stats-menu-screen') els.statsMenuScreen.classList.remove('hidden');
+    else if (screenId === 'settings-menu-screen') els.settingsMenuScreen.classList.remove('hidden');
     
     state.screen = screenId;
 }
@@ -197,6 +228,14 @@ function attachEventListeners() {
     });
     els.btnStatsBack.addEventListener('click', () => showScreen('main-menu'));
     
+    els.btnSettingsMenu.addEventListener('click', () => {
+        showScreen('settings-menu-screen');
+    });
+    els.btnSettingsBack.addEventListener('click', () => {
+        saveSettingsFromUI();
+        showScreen('main-menu');
+    });
+
     // Game Over
     els.btnRestart.addEventListener('click', startGame);
     els.btnToMain.addEventListener('click', () => showScreen('main-menu'));
@@ -216,17 +255,61 @@ function attachEventListeners() {
         els.buildActionArea.style.display = 'flex';
         
         // Nastavíme vizuál budování
-        els.buildVisualStep.style.backgroundImage = `url('assets/${state.build.style}.svg')`;
+        els.buildVisualStep.style.backgroundImage = `url('assets/${state.build.style}.png')`;
         els.buildVisualStep.style.height = '0%';
         
         generateBuildProblem();
     });
 }
 
+// --- Správa Nastavení ---
+function saveSettingsFromUI() {
+    state.settings.ops.add = els.setOpAdd.checked;
+    state.settings.ops.sub = els.setOpSub.checked;
+    state.settings.ops.mul = els.setOpMul.checked;
+    state.settings.ops.div = els.setOpDiv.checked;
+    state.settings.ops.comp = els.setOpComp.checked;
+    state.settings.ops.round = els.setOpRound.checked;
+    state.settings.ops.missing = els.setOpMissing.checked;
+    state.settings.ops.chain = els.setOpChain.checked;
+
+    state.settings.numMin = parseInt(els.setNumMin.value) || 1;
+    state.settings.numMax = parseInt(els.setNumMax.value) || 20;
+
+    if (state.settings.numMin >= state.settings.numMax) {
+        state.settings.numMax = state.settings.numMin + 10;
+        els.setNumMax.value = state.settings.numMax;
+    }
+
+    saveGlobalStats();
+}
+
+function updateSettingsUI() {
+    els.setOpAdd.checked = state.settings.ops.add;
+    els.setOpSub.checked = state.settings.ops.sub;
+    els.setOpMul.checked = state.settings.ops.mul;
+    els.setOpDiv.checked = state.settings.ops.div;
+    els.setOpComp.checked = state.settings.ops.comp;
+    els.setOpRound.checked = state.settings.ops.round;
+    els.setOpMissing.checked = state.settings.ops.missing;
+    els.setOpChain.checked = state.settings.ops.chain;
+
+    els.setNumMin.value = state.settings.numMin;
+    els.setNumMax.value = state.settings.numMax;
+}
+
 // --- Generování matematických příkladů ---
 function generateMathProblem(difficulty) {
-    // difficulty: 1 (lehké, stavba), 2 (střední, vlny 1-3), 3 (těžší, vlny 4+), 4 (QTE - nejtěžší)
-    const types = ['add', 'sub', 'mul', 'div', 'comp', 'round', 'missing', 'chain'];
+    let types = [];
+    if (state.settings.ops.add) types.push('add');
+    if (state.settings.ops.sub) types.push('sub');
+    if (state.settings.ops.mul) types.push('mul');
+    if (state.settings.ops.div) types.push('div');
+    if (state.settings.ops.comp) types.push('comp');
+    if (state.settings.ops.round) types.push('round');
+
+    if (types.length === 0) types = ['add']; // Fallback
+
     const type = types[Math.floor(Math.random() * types.length)];
     
     let text = "";
@@ -234,53 +317,44 @@ function generateMathProblem(difficulty) {
     let probType = "num"; // num (číselný vstup), comp (porovnávání)
 
     const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-    let waveScale = 1 + (state.stats.wave * 0.1);
+
+    let min = state.settings.numMin;
+    let max = state.settings.numMax;
 
     switch (type) {
         case 'add':
-            let maxAdd = difficulty === 1 ? 20 : (difficulty === 2 ? 50 : 100);
-            maxAdd = Math.floor(maxAdd * waveScale);
-            let aAdd = getRandomInt(1, maxAdd);
-            let bAdd = getRandomInt(1, maxAdd - aAdd > 0 ? maxAdd - aAdd : 10);
-            if (difficulty >= 3) {
-                 aAdd = getRandomInt(10, Math.floor(50 * waveScale));
-                 bAdd = getRandomInt(10, Math.floor(50 * waveScale));
-            }
+            let aAdd = getRandomInt(min, max);
+            let bAdd = getRandomInt(min, max);
             text = `${aAdd} + ${bAdd}`;
             answer = aAdd + bAdd;
             break;
             
         case 'sub':
-            let maxSub = difficulty <= 2 ? 30 : 100;
-            maxSub = Math.floor(maxSub * waveScale);
-            let aSub = getRandomInt(5, maxSub);
-            let bSub = getRandomInt(1, aSub);
+            let aSub = getRandomInt(min, max);
+            let bSub = getRandomInt(min, aSub); // zajistíme nezáporný výsledek
             text = `${aSub} - ${bSub}`;
             answer = aSub - bSub;
             break;
             
         case 'mul':
-            let maxMul = difficulty === 1 ? 5 : (difficulty === 2 ? 8 : 10);
-            maxMul = Math.floor(maxMul * (1 + state.stats.wave * 0.05));
-            let aMul = getRandomInt(1, maxMul);
-            let bMul = getRandomInt(1, 10);
-            text = `${aMul} × ${bMul}`;
+            let aMul = getRandomInt(min, max);
+            let bMul = getRandomInt(min, max);
+            text = `${aMul} * ${bMul}`;
             answer = aMul * bMul;
             break;
             
         case 'div':
-            let divisor = getRandomInt(2, difficulty <= 2 ? 5 : 10);
-            divisor = Math.floor(divisor * (1 + state.stats.wave * 0.05));
-            let quotient = getRandomInt(1, 10);
+            let divisor = getRandomInt(Math.max(1, min), Math.max(1, max));
+            let quotient = getRandomInt(min, max);
             let dividend = divisor * quotient;
-            text = `${dividend} : ${divisor}`;
+            text = `${dividend} / ${divisor}`;
             answer = quotient;
             break;
             
         case 'comp':
             probType = "comp";
-            let aComp = getRandomInt(1, Math.floor(100 * waveScale));
-            let bComp = getRandomInt(1, Math.floor(100 * waveScale));
+            let aComp = getRandomInt(min, max);
+            let bComp = getRandomInt(min, max);
             // snaha o blízka čísla
             if(Math.random() > 0.5) bComp = aComp + getRandomInt(-5, 5);
             
@@ -291,40 +365,13 @@ function generateMathProblem(difficulty) {
             break;
             
         case 'round':
-            let numRound = getRandomInt(11, Math.floor(99 * waveScale));
+            let numRound = getRandomInt(Math.max(11, min), Math.max(99, max));
             // Nechceme končící na 0
             if (numRound % 10 === 0) numRound += getRandomInt(1, 4);
             text = `Zaokrouhli ${numRound}`;
             answer = Math.round(numRound / 10) * 10;
             break;
             
-        case 'missing':
-            let missType = Math.random() > 0.5 ? 'add' : 'sub';
-            if (missType === 'add') {
-                let mAdd1 = getRandomInt(1, Math.floor(20 * waveScale));
-                let mAdd2 = getRandomInt(1, Math.floor(20 * waveScale));
-                text = `${mAdd1} + ? = ${mAdd1 + mAdd2}`;
-                answer = mAdd2;
-            } else {
-                let mSub1 = getRandomInt(10, Math.floor(50 * waveScale));
-                let mSub2 = getRandomInt(1, mSub1 - 1);
-                text = `${mSub1} - ? = ${mSub1 - mSub2}`;
-                answer = mSub2;
-            }
-            break;
-            
-        case 'chain':
-            let c1 = getRandomInt(1, Math.floor(10 * waveScale));
-            let c2 = getRandomInt(1, Math.floor(10 * waveScale));
-            let c3 = getRandomInt(1, Math.floor(10 * waveScale));
-            if (Math.random() > 0.5) {
-                text = `${c1} + ${c2} - ${c3}`;
-                answer = c1 + c2 - c3;
-            } else {
-                text = `${c1} + ${c2} + ${c3}`;
-                answer = c1 + c2 + c3;
-            }
-            break;
     }
     
     return { text, answer, type: probType };
@@ -462,7 +509,7 @@ function startDefendPhase() {
     els.defendInput.focus();
 
     // Změna pozadí a vzhledu hradu
-    els.mainCastle.style.backgroundImage = `url('assets/${state.build.style}.svg')`;
+    els.mainCastle.style.backgroundImage = `url('assets/${state.build.style}.png')`;
     updateBackground();
     
     // Nastavení obtížnosti podle vlny
@@ -541,8 +588,9 @@ function spawnEnemy(difficulty, isBoss = false) {
         const hpBarContainer = document.createElement('div');
         hpBarContainer.classList.add('hp-bar-boss');
         spriteEl.appendChild(hpBarContainer);
+        spriteEl.style.backgroundImage = `url('assets/boss.png')`;
     } else {
-        const sprites = ['enemy1.svg', 'enemy2.svg', 'enemy3.svg'];
+        const sprites = ['enemy1.png', 'enemy2.png', 'enemy3.png'];
         const chosenSprite = sprites[Math.floor(Math.random() * sprites.length)];
         spriteEl.style.backgroundImage = `url('assets/${chosenSprite}')`;
     }
@@ -855,8 +903,10 @@ function triggerQTE() {
     state.qte.type = qteTypes[Math.floor(Math.random() * qteTypes.length)];
     
     const qteCharEl = document.getElementById('qte-character');
+    qteCharEl.style.backgroundImage = 'none'; // reset
     if (state.qte.type === 'unicorn') {
-        qteCharEl.textContent = '🦄 Pomoc!';
+        qteCharEl.textContent = '';
+        qteCharEl.style.backgroundImage = "url('assets/unicorn.png')";
     } else if (state.qte.type === 'chest') {
         qteCharEl.textContent = '📦 Zlatá truhla!';
     } else if (state.qte.type === 'meteorite') {
@@ -1223,7 +1273,11 @@ function loadGlobalStats() {
         if (parsed.castleStyle) {
             state.build.style = parsed.castleStyle;
         }
+        if (parsed.settings) {
+            state.settings = parsed.settings;
+        }
     }
+    updateSettingsUI();
 }
 
 function saveGlobalStats() {
@@ -1231,7 +1285,8 @@ function saveGlobalStats() {
         maxWave: state.stats.maxWave,
         gamesPlayed: state.stats.gamesPlayed,
         totalCoins: state.stats.totalCoins,
-        castleStyle: state.build.style
+        castleStyle: state.build.style,
+        settings: state.settings
     }));
 }
 
